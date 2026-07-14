@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchebales v1.0.0 - Next Gen Video Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#22C55E',
+                            dark: '#15803d',
+                            light: '#4ade80'
+                        },
+                        accent: '#F5F5F5'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Glassmorphism Styling */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .light .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
+        }
+
+        .video-grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Swipers Aspect Ratio Lock (Vertical 9:16) */
+        .swiper-card-ratio {
+            aspect-ratio: 9/16;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-neutral-50 dark:bg-neutral-950 flex flex-col justify-between transition-colors duration-300 text-neutral-900 dark:text-white">
+
+    <header class="w-full border-b border-neutral-200 dark:border-neutral-900 glass-card sticky top-0 z-40 px-4 md:px-8 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-md shadow-brand/20">
+                <i class="fa-solid fa-play text-white text-sm ml-0.5"></i>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-xl font-extrabold tracking-wider bg-gradient-to-r from-brand to-emerald-400 bg-clip-text text-transparent leading-none">
+                    WATCHEBALES
+                </span>
+                <span class="text-[9px] font-bold text-neutral-400 tracking-widest mt-0.5">VERSION 1.0.0</span>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="toggleModal('uploadModal')" class="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-dark text-white rounded-xl text-sm font-bold shadow-md shadow-brand/10 transition-all transform active:scale-95">
+                <i class="fa-solid fa-cloud-arrow-up"></i> <span class="hidden sm:inline">Upload Video</span>
+            </button>
+            <button id="profileEditTrigger" onclick="toggleModal('profileModal')" class="flex items-center gap-2 px-3 py-2 rounded-xl glass-card text-sm font-semibold border border-neutral-200 dark:border-neutral-800">
+                <div id="navAvatar" class="w-6 h-6 rounded-full overflow-hidden bg-brand text-white flex items-center justify-center text-xs font-bold uppercase">
+                    <span id="navAvatarLetter">A</span>
+                </div>
+                <span id="navUsername" class="hidden md:inline max-w-[90px] truncate">Abdulmonem</span>
+            </button>
+            <button id="themeToggle" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-base text-neutral-500 dark:text-neutral-400 hover:text-brand transition-all">
+                <i id="themeIcon" class="fa-solid fa-sun"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 md:px-8 py-8 grid grid-cols-1 gap-12">
+        
+        <div class="flex items-center gap-3 border-b border-neutral-200 dark:border-neutral-900 pb-2">
+            <button id="tabFeed" onclick="switchCategoryTab('feed')" class="px-4 py-2 text-sm font-bold text-brand border-b-2 border-brand transition-all">
+                <i class="fa-solid fa-rectangle-list mr-2"></i>Primary Stream
+            </button>
+            <button id="tabSwipers" onclick="switchCategoryTab('swipers')" class="px-4 py-2 text-sm font-bold text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-all relative">
+                <i class="fa-solid fa-bolt mr-2 text-amber-500"></i>Swipers 
+                <span class="ml-1 text-[10px] uppercase tracking-wider bg-red-500 text-white px-1.5 py-0.5 rounded-full">1-49s</span>
+            </button>
+        </div>
+
+        <section id="sectionFeed" class="space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <h2 class="text-2xl font-black tracking-tight">Recommended Streams</h2>
+                <p class="text-xs text-neutral-400">Updates dynamically based on your channel uploads</p>
+            </div>
+            <div id="videoGrid" class="video-grid-container">
+                </div>
+        </section>
+
+        <section id="sectionSwipers" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <h2 class="text-2xl font-black tracking-tight">Trending Swipers</h2>
+                <p class="text-xs text-neutral-400">Short vertical content automatically filtered under 50 seconds</p>
+            </div>
+            <div id="swipersGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                </div>
+        </section>
+
+    </main>
+
+    <div id="watchModal" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden items-center justify-center z-50 p-0 md:p-4">
+        <div class="bg-neutral-950 w-full h-full md:max-w-6xl md:h-[90vh] md:rounded-3xl border border-neutral-800 flex flex-col md:grid md:grid-cols-12 overflow-hidden relative">
+            
+            <button onclick="closeWatchRoom()" class="absolute top-4 right-4 z-50 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-neutral-800 transition-colors">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="md:col-span-8 bg-black flex items-center justify-center relative group h-[35vh] md:h-full">
+                <video id="mainStagePlayer" controls autoplay class="w-full h-full object-contain"></video>
+                <div id="videoErrorScreen" class="absolute inset-0 bg-neutral-900 flex flex-col items-center justify-center text-center p-6 hidden">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-500 text-4xl mb-3"></i>
+                    <h4 class="text-lg font-bold text-white">Video Source Error</h4>
+                    <p class="text-xs text-neutral-400 max-w-sm mt-1">Unable to play this session file. Try re-uploading the video file.</p>
+                </div>
+            </div>
+
+            <div class="md:col-span-4 flex flex-col h-[65vh] md:h-full bg-neutral-900 text-white border-t md:border-t-0 md:border-l border-neutral-800">
+                <div class="p-4 border-b border-neutral-800 space-y-3">
+                    <span id="playerBadge" class="inline-block text-[10px] font-black uppercase tracking-wider bg-brand text-white px-2 py-0.5 rounded">STREAM</span>
+                    <h3 id="playerTitle" class="text-lg font-bold leading-snug line-clamp-2">Loading Stream Content...</h3>
+                    
+                    <div class="flex items-center justify-between bg-neutral-950/60 p-3 rounded-xl border border-neutral-800">
+                        <div class="flex items-center gap-2">
+                            <div id="playerCreatorAvatar" class="w-8 h-8 rounded-full overflow-hidden bg-neutral-800 text-white flex items-center justify-center text-sm font-black uppercase">
+                                <span id="playerCreatorLetter">T</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span id="playerCreatorName" class="text-xs font-extrabold text-neutral-100">Creator Name</span>
+                                <span id="playerCreatorSubCount" class="text-[9px] text-neutral-400">0 subscribers</span>
+                            </div>
+                        </div>
+                        <button id="subscribeBtn" onclick="toggleSubscription()" class="px-3 py-1.5 bg-white text-black hover:bg-neutral-200 rounded-lg text-xs font-black transition-all transform active:scale-95">
+                            Subscribe
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 text-xs text-neutral-400">
+                        <span id="playerViews"><i class="fa-regular fa-eye mr-1"></i>0 views</span>
+                        <span>•</span>
+                        <span id="playerDate"><i class="fa-regular fa-clock mr-1"></i>Just now</span>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-neutral-800/60">
+                        <div class="flex items-center gap-1 bg-neutral-800 rounded-xl p-0.5 w-max">
+                            <button id="likeBtn" class="flex items-center gap-1.5 px-4 py-2 hover:bg-neutral-700/50 rounded-l-xl text-xs font-bold transition-all">
+                                <i id="likeIcon" class="fa-regular fa-thumbs-up"></i>
+                                <span id="likeCount">0</span>
+                            </button>
+                            <div class="w-[1px] h-4 bg-neutral-700"></div>
+                            <button id="dislikeBtn" class="flex items-center gap-1.5 px-4 py-2 hover:bg-neutral-700/50 rounded-r-xl text-xs font-bold transition-all">
+                                <i id="dislikeIcon" class="fa-regular fa-thumbs-down"></i>
+                                <span id="dislikeCount">0</span>
+                            </button>
+                        </div>
+                        <button id="reportBtn" class="flex items-center gap-1.5 px-3 py-2 bg-neutral-800 hover:bg-red-950/40 hover:text-red-400 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-flag"></i>Report</button>
+                    </div>
+                </div>
+
+                <div class="flex-grow flex flex-col overflow-hidden">
+                    <div class="p-3 bg-neutral-950 text-xs font-bold tracking-wide border-b border-neutral-800 text-neutral-400 flex justify-between">
+                        <span>COMMENTS RESPONSES</span>
+                        <span id="commentCounter">0 Threads</span>
+                    </div>
+                    <div id="commentsBox" class="flex-grow p-4 overflow-y-auto space-y-3 text-sm"></div>
+                    
+                    <form id="commentForm" class="p-3 bg-neutral-950 border-t border-neutral-800 flex gap-2">
+                        <input id="commentInput" type="text" autocomplete="off" required placeholder="Add public response..." class="flex-grow px-3 py-2 text-xs rounded-lg bg-neutral-900 border border-neutral-800 focus:border-brand focus:ring-1 focus:ring-brand text-white outline-none">
+                        <button type="submit" class="px-3 py-2 bg-brand hover:bg-brand-dark rounded-lg text-xs font-bold"><i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div id="uploadModal" class="fixed inset-0 bg-black/60 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="glass-card rounded-3xl w-full max-w-md p-6 relative border border-white/10 text-left">
+            <button onclick="toggleModal('uploadModal')" class="absolute top-5 right-5 text-neutral-400 hover:text-brand"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-xl font-black mb-1">Watchebales Studio</h3>
+            <p class="text-xs text-neutral-400 mb-4">Upload MP4 video assets. Files under 50s map to Swipers tab layout.</p>
+            
+            <form id="uploadForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-neutral-400 mb-2">Video Title</label>
+                    <input id="uploadTitle" type="text" required placeholder="Enter content hook title..." class="w-full px-4 py-2.5 rounded-xl bg-neutral-100/50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800 focus:border-brand text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-neutral-400 mb-2">Select Video File</label>
+                    <input id="uploadFile" type="file" accept="video/*" required class="w-full text-xs text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand/10 file:text-brand hover:file:bg-brand/20">
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand hover:bg-brand-dark text-white rounded-xl font-bold text-sm transition-all shadow-md shadow-brand/10">
+                    Publish to Feed Ecosystem
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="profileModal" class="fixed inset-0 bg-black/60 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="glass-card rounded-3xl w-full max-w-md p-6 relative border border-white/10 text-left">
+            <button onclick="toggleModal('profileModal')" class="absolute top-5 right-5 text-neutral-400 hover:text-brand"><i class="fa-solid fa-xmark text-lg"></i></button>
+            <h3 class="text-xl font-black mb-4">Edit Channel Profile</h3>
+            <form id="profileForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-neutral-400 mb-2">Display Username</label>
+                    <input id="inputName" type="text" required value="Abdulmonem" class="w-full px-4 py-2.5 rounded-xl bg-neutral-100/50 dark:bg-neutral-900/50 border border-neutral-200 dark:border-neutral-800 focus:border-brand text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-neutral-400 mb-2">Profile Picture (Image file)</label>
+                    <input id="inputAvatarFile" type="file" accept="image/*" class="w-full text-xs text-neutral-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand/10 file:text-brand hover:file:bg-brand/20">
+                </div>
+                <button type="submit" class="w-full py-3 bg-brand hover:bg-brand-dark text-white rounded-xl font-bold text-sm transition-all">
+                    Apply Profile Configuration
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="w-full border-t border-neutral-200 dark:border-neutral-900 glass-card py-4 mt-12 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-3">
+            <div class="text-xs text-neutral-500">
+                &copy; 2026 <span class="font-bold">Watchebales</span>. Interactive Engine.
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-3 text-xs font-semibold tracking-wide text-neutral-400">
+                <span>Made by <span class="text-brand">Abdulmonem</span></span>
+                <span>|</span>
+                <span>Theme by <span class="text-brand">Hamdan</span></span>
+                <span>|</span>
+                <span class="px-2 py-0.5 rounded bg-brand/10 text-brand font-bold text-[10px]">POWERED BY TFLUX</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Default seed videos if memory is totally clean
+        const defaultVideos = [
+            {
+                id: "def-v1",
+                title: "Cinematic Nature Showcase - 4K Ultra Quality Stream",
+                src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                duration: 596,
+                views: 14205,
+                timestamp: new Date(Date.now() - 3600000 * 24),
+                creator: "TFLUX Studio",
+                creatorAvatar: "", 
+                likes: 842,
+                dislikes: 12,
+                userReaction: null, 
+                comments: [
+                    { user: "Hamdan", text: "The color rendering on this ecosystem build is top tier." },
+                    { user: "Alex", text: "Flawless rendering at 60 FPS!" }
+                ]
+            },
+            {
+                id: "def-v2",
+                title: "Next Gen Fluid UI Particle Concept Animation",
+                src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+                duration: 15,
+                views: 934,
+                timestamp: new Date(Date.now() - 3600000 * 2),
+                creator: "Abdulmonem",
+                creatorAvatar: "",
+                likes: 120,
+                dislikes: 1,
+                userReaction: null,
+                comments: [
+                    { user: "Studio_X", text: "Incredible speed! Love the clean glass design." }
+                ]
+            }
+        ];
+
+        // Global states
+        let appVideos = JSON.parse(localStorage.getItem('watchebales_videos')) || defaultVideos;
+        let loadedVideoId = null;
+        
+        // Subscription memory system
+        let subscriptions = JSON.parse(localStorage.getItem('watchebales_subs')) || {}; 
+
+        // Custom User profile persistent configs
+        let userProfile = JSON.parse(localStorage.getItem('watchebales_profile')) || {
+            name: "Abdulmonem",
+            avatarData: "" 
+        };
+
+        // --- LOCAL BLOB REGISTRY (Ensures each tab keeps its own private object URLs) ---
+        const localBlobUrls = {};
+
+        // --- DATABASE STORAGE ENGINE (IndexedDB) ---
+        let db;
+        const dbRequest = indexedDB.open("WatchebalesVideoDB", 1);
+
+        dbRequest.onupgradeneeded = function(e) {
+            let activeDb = e.target.result;
+            if (!activeDb.objectStoreNames.contains("videos")) {
+                activeDb.createObjectStore("videos");
+            }
+        };
+
+        dbRequest.onsuccess = function(e) {
+            db = e.target.result;
+            loadPersistedVideoBlobs();
+        };
+
+        dbRequest.onerror = function() {
+            console.error("Database failed to load. Running default layout.");
+            renderEcosystemGrids();
+        };
+
+        // Generates private, unique Tab URLs from IndexedDB video blobs
+        function loadPersistedVideoBlobs(callback) {
+            if (!db) {
+                if (callback) callback();
+                return;
+            }
+
+            const transaction = db.transaction(["videos"], "readonly");
+            const store = transaction.objectStore("videos");
+            const userVideos = appVideos.filter(v => v.id.toString().startsWith("usr-"));
+
+            if (userVideos.length === 0) {
+                renderEcosystemGrids();
+                if (callback) callback();
+                return;
+            }
+
+            let completedCalls = 0;
+
+            userVideos.forEach(video => {
+                const request = store.get(video.id);
+                request.onsuccess = function(e) {
+                    const videoFileBlob = e.target.result;
+                    if (videoFileBlob) {
+                        // Clean up old local blob URL to prevent browser memory bloat
+                        if (localBlobUrls[video.id]) {
+                            URL.revokeObjectURL(localBlobUrls[video.id]);
+                        }
+                        // Create a private local URL strictly for this tab
+                        localBlobUrls[video.id] = URL.createObjectURL(videoFileBlob);
+                    }
+                    completedCalls++;
+                    if (completedCalls === userVideos.length) {
+                        renderEcosystemGrids();
+                        if (callback) callback();
+                    }
+                };
+                request.onerror = function() {
+                    completedCalls++;
+                    if (completedCalls === userVideos.length) {
+                        renderEcosystemGrids();
+                        if (callback) callback();
+                    }
+                };
+            });
+        }
+
+        // Resolves whether to use web stream or private local Object URL
+        function resolveVideoSource(video) {
+            if (video.id.toString().startsWith("usr-")) {
+                return localBlobUrls[video.id] || "";
+            }
+            return video.src;
+        }
+
+        // --- REAL-TIME MULTI-TAB SYNC ENGINE ---
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'watchebales_videos') {
+                appVideos = JSON.parse(e.newValue) || [];
+                
+                // Fetch the new file objects and update local links immediately
+                loadPersistedVideoBlobs(() => {
+                    if (loadedVideoId) {
+                        const currentVideo = appVideos.find(v => v.id === loadedVideoId);
+                        if (currentVideo) {
+                            updateReactionButtonsUI(currentVideo);
+                            rebuildCommentsLayout();
+                        }
+                    }
+                });
+            }
+            if (e.key === 'watchebales_subs') {
+                subscriptions = JSON.parse(e.newValue) || {};
+                updateSubscriptionUI();
+            }
+            if (e.key === 'watchebales_profile') {
+                userProfile = JSON.parse(e.newValue) || userProfile;
+                applyProfileUI();
+                renderEcosystemGrids();
+            }
+        });
+
+        function applyProfileUI() {
+            document.getElementById('navUsername').innerText = userProfile.name;
+            document.getElementById('inputName').value = userProfile.name;
+            
+            const navAvatar = document.getElementById('navAvatar');
+            if (userProfile.avatarData) {
+                navAvatar.innerHTML = `<img src="${userProfile.avatarData}" class="w-full h-full object-cover">`;
+            } else {
+                navAvatar.innerHTML = `<span id="navAvatarLetter">${userProfile.name.charAt(0) || '?'}</span>`;
+            }
+        }
+
+        function persistToLocalStorage() {
+            localStorage.setItem('watchebales_videos', JSON.stringify(appVideos));
+        }
+
+        function persistSubscriptions() {
+            localStorage.setItem('watchebales_subs', JSON.stringify(subscriptions));
+        }
+
+        function deleteUploadedVideo(id, event) {
+            if(event) event.stopPropagation(); 
+            
+            if(confirm("Are you sure you want to permanently delete this video?")) {
+                appVideos = appVideos.filter(video => video.id !== id);
+                persistToLocalStorage();
+
+                if (db) {
+                    const transaction = db.transaction(["videos"], "readwrite");
+                    const store = transaction.objectStore("videos");
+                    store.delete(id);
+                }
+
+                if (localBlobUrls[id]) {
+                    URL.revokeObjectURL(localBlobUrls[id]);
+                    delete localBlobUrls[id];
+                }
+
+                renderEcosystemGrids();
+                
+                if(loadedVideoId === id) {
+                    closeWatchRoom();
+                }
+            }
+        }
+
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            if(modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function switchCategoryTab(target) {
+            const tabFeed = document.getElementById('tabFeed');
+            const tabSwipers = document.getElementById('tabSwipers');
+            const secFeed = document.getElementById('sectionFeed');
+            const secSwipers = document.getElementById('sectionSwipers');
+
+            if(target === 'feed') {
+                tabFeed.className = "px-4 py-2 text-sm font-bold text-brand border-b-2 border-brand transition-all";
+                tabSwipers.className = "px-4 py-2 text-sm font-bold text-neutral-400 hover:text-neutral-200 transition-all";
+                secFeed.classList.remove('hidden');
+                secSwipers.classList.add('hidden');
+            } else {
+                tabSwipers.className = "px-4 py-2 text-sm font-bold text-brand border-b-2 border-brand transition-all";
+                tabFeed.className = "px-4 py-2 text-sm font-bold text-neutral-400 hover:text-neutral-200 transition-all";
+                secSwipers.classList.remove('hidden');
+                secFeed.classList.add('hidden');
+            }
+        }
+
+        function calculateRelativeTime(dateInput) {
+            const diffMs = Date.now() - new Date(dateInput).getTime();
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            
+            if (diffMins < 1) return "Just now";
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            return `${Math.floor(diffHours / 24)}d ago`;
+        }
+
+        function renderEcosystemGrids() {
+            const videoGrid = document.getElementById('videoGrid');
+            const swipersGrid = document.getElementById('swipersGrid');
+            
+            videoGrid.innerHTML = '';
+            swipersGrid.innerHTML = '';
+
+            appVideos.forEach(video => {
+                const relativeTime = calculateRelativeTime(video.timestamp);
+                const isUserUploaded = video.id.toString().startsWith("usr-");
+                
+                const deleteButtonMarkup = isUserUploaded ? `
+                    <button onclick="deleteUploadedVideo('${video.id}', event)" class="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white w-7 h-7 rounded-lg flex items-center justify-center z-30 opacity-90 transition-colors shadow" title="Delete Video">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                ` : '';
+
+                const avatarMarkup = video.creatorAvatar ? 
+                    `<img src="${video.creatorAvatar}" class="w-5 h-5 rounded-full object-cover">` : 
+                    `<div class="w-5 h-5 rounded-full bg-brand text-[9px] font-bold flex items-center justify-center text-white uppercase">${video.creator.charAt(0)}</div>`;
+
+                const mediaSource = resolveVideoSource(video);
+
+                if (video.duration >= 1 && video.duration < 50) {
+                    const swiperNode = document.createElement('div');
+                    swiperNode.className = "glass-card rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-all hover:scale-[1.02] group relative swiper-card-ratio";
+                    swiperNode.onclick = () => openWatchRoom(video.id);
+                    swiperNode.innerHTML = `
+                        <div class="w-full h-full bg-neutral-900 relative">
+                            ${deleteButtonMarkup}
+                            <video src="${mediaSource}" muted class="w-full h-full object-cover pointer-events-none"></video>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-3 space-y-1.5">
+                                <span class="text-xs bg-amber-500 text-black font-extrabold px-1.5 py-0.5 rounded w-max flex items-center"><i class="fa-solid fa-bolt mr-1"></i>SWIPER</span>
+                                <h4 class="font-bold text-xs text-white line-clamp-2">${video.title}</h4>
+                                <div class="flex items-center gap-1">
+                                    ${avatarMarkup}
+                                    <span class="text-[10px] text-neutral-300 truncate max-w-[80px]">${video.creator}</span>
+                                </div>
+                                <div class="flex justify-between items-center text-[10px] text-neutral-400">
+                                    <span>${video.views} views</span>
+                                    <span>${relativeTime}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    swipersGrid.appendChild(swiperNode);
+                } else {
+                    const videoNode = document.createElement('div');
+                    videoNode.className = "glass-card rounded-2xl overflow-hidden flex flex-col cursor-pointer transition-all hover:scale-[1.01] group relative";
+                    videoNode.onclick = () => openWatchRoom(video.id);
+                    
+                    const mins = Math.floor(video.duration / 60);
+                    const secs = Math.floor(video.duration % 60);
+                    const durationStr = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+                    videoNode.innerHTML = `
+                        <div class="relative bg-neutral-900 aspect-video w-full flex items-center justify-center overflow-hidden">
+                            ${deleteButtonMarkup}
+                            <video src="${mediaSource}" muted class="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"></video>
+                            <span class="absolute bottom-2 right-2 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-bold text-white tracking-wide">${durationStr}</span>
+                            <div class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div class="w-12 h-12 rounded-full bg-brand/90 flex items-center justify-center text-white text-lg"><i class="fa-solid fa-play ml-0.5"></i></div>
+                            </div>
+                        </div>
+                        <div class="p-4 flex flex-col flex-grow justify-between space-y-3">
+                            <div class="space-y-1.5">
+                                <h3 class="font-bold text-sm leading-snug line-clamp-2 text-neutral-800 dark:text-neutral-100 group-hover:text-brand transition-colors">${video.title}</h3>
+                                <div class="flex items-center gap-1.5">
+                                    ${avatarMarkup}
+                                    <p class="text-xs text-neutral-400 font-medium">${video.creator}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-neutral-400 pt-1 border-t border-neutral-200 dark:border-neutral-900">
+                                <span>${video.views} views</span>
+                                <span>•</span>
+                                <span>${relativeTime}</span>
+                            </div>
+                        </div>
+                    `;
+                    videoGrid.appendChild(videoNode);
+                }
+            });
+        }
+
+        function openWatchRoom(id) {
+            const video = appVideos.find(v => v.id === id);
+            if(!video) return;
+
+            loadedVideoId = id;
+            video.views += 1; 
+            persistToLocalStorage(); 
+            renderEcosystemGrids();
+
+            document.getElementById('playerTitle').innerText = video.title;
+            document.getElementById('playerViews').innerHTML = `<i class="fa-regular fa-eye mr-1"></i>${video.views} views`;
+            document.getElementById('playerDate').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>${calculateRelativeTime(video.timestamp)}`;
+            
+            document.getElementById('playerCreatorName').innerText = video.creator;
+            const creatorAvatarNode = document.getElementById('playerCreatorAvatar');
+            if (video.creatorAvatar) {
+                creatorAvatarNode.innerHTML = `<img src="${video.creatorAvatar}" class="w-full h-full object-cover">`;
+            } else {
+                creatorAvatarNode.innerHTML = `<span id="playerCreatorLetter">${video.creator.charAt(0).toUpperCase()}</span>`;
+            }
+
+            updateSubscriptionUI();
+            updateReactionButtonsUI(video);
+
+            const isSwiper = video.duration < 50;
+            const badge = document.getElementById('playerBadge');
+            badge.innerText = isSwiper ? "SWIPER SHORT" : "STREAM DISPLAY";
+            badge.className = isSwiper ? "inline-block text-[10px] font-black uppercase tracking-wider bg-amber-500 text-black px-2 py-0.5 rounded" : "inline-block text-[10px] font-black uppercase tracking-wider bg-brand text-white px-2 py-0.5 rounded";
+
+            const player = document.getElementById('mainStagePlayer');
+            const errorScreen = document.getElementById('videoErrorScreen');
+            
+            errorScreen.classList.add('hidden');
+            player.classList.remove('hidden');
+
+            const mediaSource = resolveVideoSource(video);
+            player.src = mediaSource || '';
+            player.load();
+
+            player.onerror = function() {
+                if(video.id.toString().startsWith("usr-")) {
+                    errorScreen.classList.remove('hidden');
+                    player.classList.add('hidden');
+                }
+            };
+
+            rebuildCommentsLayout();
+
+            const watchModal = document.getElementById('watchModal');
+            watchModal.classList.remove('hidden');
+            watchModal.classList.add('flex');
+        }
+
+        function updateSubscriptionUI() {
+            const video = appVideos.find(v => v.id === loadedVideoId);
+            if (!video) return;
+
+            const isSubbed = subscriptions[video.creator] === true;
+            const subBtn = document.getElementById('subscribeBtn');
+            const subCountLabel = document.getElementById('playerCreatorSubCount');
+
+            if (isSubbed) {
+                subBtn.innerText = "Subscribed";
+                subBtn.className = "px-3 py-1.5 bg-neutral-800 text-neutral-400 hover:bg-neutral-700 rounded-lg text-xs font-black transition-all transform active:scale-95";
+                subCountLabel.innerText = "1 subscriber";
+            } else {
+                subBtn.innerText = "Subscribe";
+                subBtn.className = "px-3 py-1.5 bg-white text-black hover:bg-neutral-200 rounded-lg text-xs font-black transition-all transform active:scale-95";
+                subCountLabel.innerText = "0 subscribers";
+            }
+        }
+
+        function toggleSubscription() {
+            const video = appVideos.find(v => v.id === loadedVideoId);
+            if (!video) return;
+
+            if (subscriptions[video.creator]) {
+                delete subscriptions[video.creator];
+            } else {
+                subscriptions[video.creator] = true;
+            }
+
+            persistSubscriptions();
+            updateSubscriptionUI();
+        }
+
+        function updateReactionButtonsUI(video) {
+            document.getElementById('likeCount').innerText = video.likes;
+            document.getElementById('dislikeCount').innerText = video.dislikes;
+
+            const likeIcon = document.getElementById('likeIcon');
+            const dislikeIcon = document.getElementById('dislikeIcon');
+            const likeBtn = document.getElementById('likeBtn');
+            const dislikeBtn = document.getElementById('dislikeBtn');
+
+            if(video.userReaction === 'like') {
+                likeIcon.className = "fa-solid fa-thumbs-up text-brand";
+                likeBtn.classList.add("text-brand");
+            } else {
+                likeIcon.className = "fa-regular fa-thumbs-up";
+                likeBtn.classList.remove("text-brand");
+            }
+
+            if(video.userReaction === 'dislike') {
+                dislikeIcon.className = "fa-solid fa-thumbs-down text-red-500";
+                dislikeBtn.classList.add("text-red-500");
+            } else {
+                dislikeIcon.className = "fa-regular fa-thumbs-down";
+                dislikeBtn.classList.remove("text-red-500");
+            }
+        }
+
+        document.getElementById('likeBtn').addEventListener('click', () => {
+            const video = appVideos.find(v => v.id === loadedVideoId);
+            if(!video) return;
+
+            if (video.userReaction === 'like') {
+                video.likes -= 1;
+                video.userReaction = null;
+            } else {
+                if (video.userReaction === 'dislike') {
+                    video.dislikes -= 1;
+                }
+                video.likes += 1;
+                video.userReaction = 'like';
+            }
+            persistToLocalStorage();
+            updateReactionButtonsUI(video);
+        });
+
+        document.getElementById('dislikeBtn').addEventListener('click', () => {
+            const video = appVideos.find(v => v.id === loadedVideoId);
+            if(!video) return;
+
+            if (video.userReaction === 'dislike') {
+                video.dislikes -= 1;
+                video.userReaction = null;
+            } else {
+                if (video.userReaction === 'like') {
+                    video.likes -= 1;
+                }
+                video.dislikes += 1;
+                video.userReaction = 'dislike';
+            }
+            persistToLocalStorage();
+            updateReactionButtonsUI(video);
+        });
+
+        function closeWatchRoom() {
+            const player = document.getElementById('mainStagePlayer');
+            player.pause();
+            player.src = "";
+            document.getElementById('videoErrorScreen').classList.add('hidden');
+            player.classList.remove('hidden');
+            
+            const watchModal = document.getElementById('watchModal');
+            watchModal.classList.add('hidden');
+            watchModal.classList.remove('flex');
+            loadedVideoId = null;
+        }
+
+        function rebuildCommentsLayout() {
+            const video = appVideos.find(v => v.id === loadedVideoId);
+            const commentsBox = document.getElementById('commentsBox');
+            const commentCounter = document.getElementById('commentCounter');
+            
+            commentsBox.innerHTML = '';
+            if(!video) return;
+
+            commentCounter.innerText = `${video.comments.length} Threads`;
+
+            video.comments.forEach(comment => {
+                const node = document.createElement('div');
+                node.className = "p-2.5 rounded-xl bg-neutral-950/40 border border-neutral-800/60 text-xs space-y-1";
+                node.innerHTML = `
+                    <div class="flex justify-between font-bold text-brand"><span>@${comment.user}</span> <span class="text-[9px] text-neutral-500">Verified Identity</span></div>
+                    <p class="text-neutral-300">${comment.text}</p>
+                `;
+                commentsBox.appendChild(node);
+            });
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const inputNameValue = document.getElementById('inputName').value;
+            const avatarFileInput = document.getElementById('inputAvatarFile');
+            const file = avatarFileInput.files[0];
+
+            userProfile.name = inputNameValue;
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onloadend = function() {
+                    userProfile.avatarData = reader.result; 
+                    localStorage.setItem('watchebales_profile', JSON.stringify(userProfile));
+                    applyProfileUI();
+                    renderEcosystemGrids(); 
+                    toggleModal('profileModal');
+                }
+                reader.readAsDataURL(file);
+            } else {
+                localStorage.setItem('watchebales_profile', JSON.stringify(userProfile));
+                applyProfileUI();
+                renderEcosystemGrids();
+                toggleModal('profileModal');
+            }
+        });
+
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('uploadFile');
+            const titleInput = document.getElementById('uploadTitle');
+            const file = fileInput.files[0];
+
+            if(!file) return;
+
+            const generatedBlobUrl = URL.createObjectURL(file);
+            const mockMediaElement = document.createElement('video');
+            mockMediaElement.src = generatedBlobUrl;
+            
+            mockMediaElement.onloadedmetadata = function() {
+                const extractedDuration = Math.floor(mockMediaElement.duration) || 120; 
+                const uniqueId = "usr-" + Date.now();
+
+                const newVideoPayload = {
+                    id: uniqueId,
+                    title: titleInput.value,
+                    src: "", // Do not send Tab A's object URL down localStorage channels
+                    duration: extractedDuration,
+                    views: 0,
+                    timestamp: new Date(),
+                    creator: userProfile.name,
+                    creatorAvatar: userProfile.avatarData, 
+                    likes: 0,
+                    dislikes: 0,
+                    userReaction: null,
+                    comments: []
+                };
+
+                // 1. First register inside Tab A's local mapping
+                localBlobUrls[uniqueId] = generatedBlobUrl;
+
+                // 2. Commit safely to shared IndexedDB database
+                if (db) {
+                    try {
+                        const transaction = db.transaction(["videos"], "readwrite");
+                        const store = transaction.objectStore("videos");
+                        const putReq = store.put(file, uniqueId);
+                        
+                        // 3. Trigger localStorage update ONLY after IndexedDB write has finished successfully
+                        putReq.onsuccess = function() {
+                            appVideos.unshift(newVideoPayload);
+                            persistToLocalStorage(); 
+                            renderEcosystemGrids();
+                        };
+                    } catch(err) {
+                        console.error("Database save failed:", err);
+                    }
+                }
+
+                titleInput.value = '';
+                fileInput.value = '';
+                toggleModal('uploadModal');
+
+                if(extractedDuration >= 1 && extractedDuration < 50) {
+                    switchCategoryTab('swipers');
+                } else {
+                    switchCategoryTab('feed');
+                }
+            };
+        });
+
+        document.getElementById('reportBtn').addEventListener('click', () => {
+            alert("This digital asset has been reported to the Watchebales admin safety panel moderation desk.");
+        });
+
+        document.getElementById('commentForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('commentInput');
+            const video = appVideos.find(v => v.id === loadedVideoId);
+
+            if(video && input.value.trim() !== '') {
+                video.comments.push({
+                    user: userProfile.name,
+                    text: input.value.trim()
+                });
+                input.value = '';
+                persistToLocalStorage();
+                rebuildCommentsLayout();
+            }
+        });
+
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const htmlElement = document.documentElement;
+
+        themeToggleBtn.addEventListener('click', () => {
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                htmlElement.classList.add('light');
+                themeIcon.className = "fa-solid fa-moon";
+            } else {
+                htmlElement.classList.remove('light');
+                htmlElement.classList.add('dark');
+                themeIcon.className = "fa-solid fa-sun";
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyProfileUI();
+        });
+    </script>
+</body>
+</html>
